@@ -12,7 +12,6 @@ import { useShop } from "@/context/ShopContext";
 import { sounds } from "@/lib/sound-utils";
 import { formatPrice } from "@/lib/utils";
 import Header from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer"; 
 import StyleOracle from "@/components/style-oracle";
 
 type TabKeys = "overview" | "academy" | "commerce" | "settings";
@@ -471,7 +470,6 @@ export default function EnhancedEcosystemDashboard() {
       </div>
 
       <StyleOracle />
-      <Footer />
     </main>
   );
 }
