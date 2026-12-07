@@ -9,7 +9,7 @@ import Header from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import StyleOracle from "@/components/style-oracle";
 import PaystackCheckoutButton from "@/components/checkout/PaystackCheckoutButton";
-import { MapPin, Phone, User, ShoppingBag, ShieldCheck, Loader2 } from "lucide-react";
+import { MapPin, Phone, User, ShieldCheck, Loader2 } from "lucide-react";
 
 export default function CheckoutPage() {
   const { cart, cartTotal } = useShop();
@@ -23,15 +23,28 @@ export default function CheckoutPage() {
     address: "",
   });
 
-  // Hydrate base metadata directly from session payload if user profile is already populated
+  // Use saved profile details as defaults without overwriting checkout edits.
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login?callbackUrl=/checkout");
     } else if (session?.user) {
-      setShippingDetails((prev) => ({
-        ...prev,
-        name: session.user.name || "",
-      }));
+      const sessionName = session.user.name || "";
+
+      fetch("/api/user/dashboard")
+        .then((response) => response.json())
+        .then((data) => {
+          if (!data.success) return;
+          setShippingDetails((prev) => ({
+            ...prev,
+            name: prev.name || data.profile?.name || sessionName,
+            phone: prev.phone || data.profile?.phone || "",
+            address: prev.address || data.profile?.shippingAddress || "",
+          }));
+        })
+        .catch((error) => {
+          console.error("Unable to load saved checkout details:", error);
+          setShippingDetails((prev) => ({ ...prev, name: prev.name || sessionName }));
+        });
     }
   }, [status, session, router]);
 
@@ -43,7 +56,7 @@ export default function CheckoutPage() {
     return (
       <div className="min-h-screen bg-[#FCFAF7] flex flex-col items-center justify-center gap-2">
         <Loader2 className="h-6 w-6 animate-spin text-[#C9A84C]" />
-        <p className="text-xs font-mono uppercase tracking-widest text-zinc-400">Syncing Secure Checkout Matrix...</p>
+        <p className="text-xs font-mono uppercase tracking-widest text-zinc-400">Loading checkout...</p>
       </div>
     );
   }
@@ -75,24 +88,24 @@ export default function CheckoutPage() {
           <div className="space-y-6">
             <div className="checkout-card space-y-6">
               <div style={{ borderBottom: "1px solid #f0ebe3", paddingBottom: "1rem" }}>
-                <span style={{ color: "#C9A84C" }} className="text-[9px] font-mono tracking-[0.25em] font-black uppercase block">SHIPPING REGISTRY</span>
-                <h2 style={{ fontFamily: "var(--font-playfair), Georgia, serif" }} className="text-xl font-bold uppercase text-zinc-900 mt-0.5">Delivery Coordinates</h2>
+                  <span style={{ color: "#C9A84C" }} className="text-[9px] font-mono tracking-[0.25em] font-black uppercase block">DELIVERY</span>
+                <h2 style={{ fontFamily: "var(--font-playfair), Georgia, serif" }} className="text-xl font-bold uppercase text-zinc-900 mt-0.5">Delivery details</h2>
               </div>
 
               <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
                 <div>
-                  <label style={labelStyle}><User size={12} style={{ display: "inline", marginRight: "4px", verticalAlign: "text-top" }} /> Consignee Full Name</label>
-                  <input name="name" value={shippingDetails.name} onChange={handleInputChange} placeholder="First Name Last Name" required className="checkout-input" />
+                  <label style={labelStyle}><User size={12} style={{ display: "inline", marginRight: "4px", verticalAlign: "text-top" }} /> Full name</label>
+                  <input name="name" value={shippingDetails.name} onChange={handleInputChange} placeholder="Your full name" required className="checkout-input" />
                 </div>
 
                 <div>
-                  <label style={labelStyle}><Phone size={12} style={{ display: "inline", marginRight: "4px", verticalAlign: "text-top" }} /> Primary Contact Line</label>
-                  <input name="phone" type="tel" value={shippingDetails.phone} onChange={handleInputChange} placeholder="+234..." required className="checkout-input font-mono" />
+                  <label style={labelStyle}><Phone size={12} style={{ display: "inline", marginRight: "4px", verticalAlign: "text-top" }} /> Phone number</label>
+                  <input name="phone" type="tel" value={shippingDetails.phone} onChange={handleInputChange} placeholder="Your phone number" required className="checkout-input font-mono" />
                 </div>
 
                 <div>
-                  <label style={labelStyle}><MapPin size={12} style={{ display: "inline", marginRight: "4px", verticalAlign: "text-top" }} /> Destination Address Landmark</label>
-                  <textarea name="address" rows={3} value={shippingDetails.address} onChange={handleInputChange} placeholder="Provide full clear street address corridors and structural fashion house delivery points..." required className="checkout-input font-light resize-none" />
+                  <label style={labelStyle}><MapPin size={12} style={{ display: "inline", marginRight: "4px", verticalAlign: "text-top" }} /> Delivery address and landmark</label>
+                  <textarea name="address" rows={3} value={shippingDetails.address} onChange={handleInputChange} placeholder="Street address, city, and a nearby landmark" required className="checkout-input font-light resize-none" />
                 </div>
               </form>
             </div>
@@ -102,13 +115,13 @@ export default function CheckoutPage() {
           <div className="space-y-6">
             <div className="checkout-card space-y-5">
               <div style={{ borderBottom: "1px solid #f0ebe3", paddingBottom: "1rem" }}>
-                <span style={{ color: "#C9A84C" }} className="text-[9px] font-mono tracking-[0.25em] font-black uppercase block">SUMMARY ATELIER</span>
-                <h2 style={{ fontFamily: "var(--font-playfair), Georgia, serif" }} className="text-xl font-bold uppercase text-zinc-900 mt-0.5">Order Review</h2>
+                <span style={{ color: "#C9A84C" }} className="text-[9px] font-mono tracking-[0.25em] font-black uppercase block">YOUR ORDER</span>
+                <h2 style={{ fontFamily: "var(--font-playfair), Georgia, serif" }} className="text-xl font-bold uppercase text-zinc-900 mt-0.5">Order summary</h2>
               </div>
 
               {cart.length === 0 ? (
                 <div className="text-center py-8">
-                  <p className="text-xs font-mono text-zinc-400 uppercase">Your shopping bag is clean.</p>
+                  <p className="text-xs font-mono text-zinc-400 uppercase">Your shopping bag is empty.</p>
                 </div>
               ) : (
                 <>
@@ -141,12 +154,12 @@ export default function CheckoutPage() {
                       <span className="font-mono font-bold text-zinc-900">{formatPrice(cartTotal)}</span>
                     </div>
                     <div className="flex justify-between text-xs font-medium">
-                      <span className="text-zinc-400 uppercase tracking-wider">Atelier Log Courier</span>
+                      <span className="text-zinc-400 uppercase tracking-wider">Delivery</span>
                       <span className="font-mono text-zinc-500 uppercase font-black text-[10px]">Free</span>
                     </div>
                     <div style={{ height: "1px", backgroundColor: "#f4f4f5", margin: "0.5rem 0" }} />
                     <div className="flex justify-between items-baseline">
-                      <span className="text-xs font-bold uppercase tracking-widest text-zinc-900">Total Order Cost</span>
+                      <span className="text-xs font-bold uppercase tracking-widest text-zinc-900">Total</span>
                       <span className="text-lg font-black font-mono text-[#C9A84C]">{formatPrice(cartTotal)}</span>
                     </div>
                   </div>
@@ -158,7 +171,7 @@ export default function CheckoutPage() {
 
                   <div className="flex items-center gap-2 justify-center text-[10px] font-mono text-zinc-400 uppercase tracking-wider pt-2">
                     <ShieldCheck size={13} className="text-emerald-600" />
-                    <span>Secure PCI-DSS Cryptographic Layers Enforced</span>
+                    <span>Secure payment</span>
                   </div>
                 </>
               )}

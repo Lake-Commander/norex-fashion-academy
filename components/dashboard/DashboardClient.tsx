@@ -5,7 +5,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { 
   Sparkles, Loader2, GraduationCap, ShoppingBag, User, LogOut, 
-  Settings, Heart, Save, ArrowRight, ShieldCheck, ClipboardList, 
+  Settings, Heart, ArrowRight, ShieldCheck, ClipboardList,
   MapPin, Check
 } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
@@ -86,7 +86,7 @@ export default function EnhancedEcosystemDashboard() {
         setTimeout(() => setSaveSuccess(false), 2500);
       }
     } catch (err) {
-      alert("Failed updating profile settings parameters.");
+      alert("We couldn't update your profile. Please try again.");
     } finally {
       setUpdating(false);
     }
@@ -234,7 +234,7 @@ export default function EnhancedEcosystemDashboard() {
                     </div>
                     {profile.studentId && <p className="text-sm text-zinc-600">Student ID: <strong className="text-zinc-900">{profile.studentId}</strong></p>}
                     {acceptedApplications.length === 0 ? (
-                      <p className="text-sm text-zinc-500">Your application will appear here after it is accepted.</p>
+                      <p className="text-sm text-zinc-500">Your accepted course applications will appear here.</p>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {acceptedApplications.map((application: any) => {
@@ -274,7 +274,7 @@ export default function EnhancedEcosystemDashboard() {
                   <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
                     <div className="bg-[#C9A84C] h-full transition-all" style={{ width: `${Math.min((cart.length / 10) * 100, 100)}%` }} />
                   </div>
-                  <p className="text-[10px] text-zinc-400 font-mono uppercase tracking-wide pt-1">Current Value: <span className="font-bold text-zinc-900">{formatPrice(cart.reduce((acc, item) => acc + (item.price * item.orderQuantity), 0))}</span></p>
+                  <p className="text-[10px] text-zinc-400 font-mono uppercase tracking-wide pt-1">Cart total: <span className="font-bold text-zinc-900">{formatPrice(cart.reduce((acc, item) => acc + (item.price * item.orderQuantity), 0))}</span></p>
                 </div>
               </div>
 
@@ -300,7 +300,7 @@ export default function EnhancedEcosystemDashboard() {
               <div className="kapella-card space-y-4">
                 <h3 className="text-xs font-mono font-black uppercase tracking-wider text-zinc-400 border-b pb-2 flex items-center gap-1.5"><Heart size={13} className="text-[#C9A84C] fill-current" /> Saved items</h3>
                 {wishlist.length === 0 ? (
-                  <p className="text-xs font-mono uppercase text-zinc-400 text-center py-6">No showroom pieces pinned.</p>
+                  <p className="text-xs text-zinc-400 text-center py-6">You haven&apos;t saved any items yet.</p>
                 ) : (
                   <div className="divide-y divide-zinc-100 max-h-48 overflow-y-auto pr-1">
                     {wishlist.map((item: any) => (
@@ -316,7 +316,7 @@ export default function EnhancedEcosystemDashboard() {
               <div className="kapella-card space-y-4">
                 <h3 className="text-xs font-mono font-black uppercase tracking-wider text-zinc-400 border-b pb-2 flex items-center gap-1.5"><ShoppingBag size={13} /> Your shopping bag</h3>
                 {cart.length === 0 ? (
-                  <p className="text-xs font-mono uppercase text-zinc-400 text-center py-6">Your shopping bag is clear.</p>
+                  <p className="text-xs text-zinc-400 text-center py-6">Your shopping bag is empty.</p>
                 ) : (
                   <div className="divide-y divide-zinc-100 max-h-48 overflow-y-auto pr-1">
                     {cart.map((item: any) => (
@@ -341,7 +341,7 @@ export default function EnhancedEcosystemDashboard() {
               <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-2xl font-bold uppercase text-zinc-900 mt-0.5">Order history</h2>
             </div>
             {orders.length === 0 ? (
-              <p className="text-center py-12 border border-dashed border-zinc-200 font-mono text-xs uppercase text-zinc-400 rounded-sm">No historical storefront orders processed.</p>
+              <p className="text-center py-12 border border-dashed border-zinc-200 text-sm text-zinc-400 rounded-sm">You haven&apos;t placed any orders yet.</p>
             ) : (
               <div className="border border-zinc-200 rounded-sm overflow-hidden bg-white">
                 <div className="p-4 bg-zinc-50 border-b border-zinc-200 flex justify-between text-[10px] font-mono font-black text-zinc-400 uppercase tracking-wider">
@@ -376,7 +376,7 @@ export default function EnhancedEcosystemDashboard() {
             </div>
 
             {applications.length === 0 ? (
-              <p className="text-center py-12 border border-dashed border-zinc-200 font-mono text-xs uppercase text-zinc-400 rounded-sm">No active academy applications found.</p>
+              <p className="text-center py-12 border border-dashed border-zinc-200 text-sm text-zinc-400 rounded-sm">You haven&apos;t applied to any courses yet.</p>
             ) : (
               <div className="border border-zinc-200 rounded-sm overflow-hidden bg-white">
                 <div className="p-4 bg-zinc-50/50 border-b border-zinc-200 grid grid-cols-12 text-[10px] font-mono font-black text-zinc-400 uppercase tracking-wider">
@@ -404,7 +404,7 @@ export default function EnhancedEcosystemDashboard() {
             {acceptedApplications.length > 0 && (
               <div className="border border-zinc-200 bg-zinc-50 p-5 space-y-3">
                 <h3 className="font-bold text-zinc-900">Course materials</h3>
-                <p className="text-sm text-zinc-600">Your course outline is ready below. Learning materials and your LMS link will appear here when they are added.</p>
+                <p className="text-sm text-zinc-600">Course materials and learning links will appear here when available.</p>
                 {enrolledCourses.map((course: any) => (
                   <div key={course._id} className="flex items-center justify-between gap-3 border-t border-zinc-200 pt-3">
                     <span className="text-xs font-semibold">{course.title}</span>
@@ -420,8 +420,8 @@ export default function EnhancedEcosystemDashboard() {
         {activeTab === "settings" && (
           <div className="kapella-card space-y-6 animate-fade-in">
             <div className="border-b pb-4">
-              <span className="text-[10px] font-mono tracking-[0.2em] text-[#C9A84C] font-bold uppercase block">PROFILE ATTRIBUTES CONFIGURATION</span>
-              <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-2xl font-bold uppercase text-zinc-900 mt-0.5">Edit Profile Settings</h2>
+              <span className="text-[10px] font-mono tracking-[0.2em] text-[#C9A84C] font-bold uppercase block">ACCOUNT DETAILS</span>
+              <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-2xl font-bold uppercase text-zinc-900 mt-0.5">Profile settings</h2>
             </div>
 
             <form onSubmit={handleUpdateProfileDetails} className="space-y-5">
@@ -436,27 +436,26 @@ export default function EnhancedEcosystemDashboard() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono font-black uppercase text-zinc-400 flex items-center gap-1"><User size={11} /> Profile Identity Name</label>
+                  <label className="text-[10px] font-mono font-black uppercase text-zinc-400 flex items-center gap-1"><User size={11} /> Full name</label>
                   <input type="text" required value={name} onChange={(e) => setName(e.target.value)} className="k-input" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono font-black uppercase text-zinc-400 flex items-center gap-1"><ShoppingBag size={11} /> Primary Voice Line</label>
+                  <label className="text-[10px] font-mono font-black uppercase text-zinc-400 flex items-center gap-1"><ShoppingBag size={11} /> Phone number</label>
                   <input type="text" placeholder="+234..." value={phone} onChange={(e) => setPhone(e.target.value)} className="k-input font-mono" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono font-black uppercase text-zinc-400 flex items-center gap-1"><Sparkles size={11} /> WhatsApp Contact Routing</label>
-                  {/* ✅ FIXED: Corrected setWorkspace to setWhatsapp */}
+                  <label className="text-[10px] font-mono font-black uppercase text-zinc-400 flex items-center gap-1"><Sparkles size={11} /> WhatsApp number</label>
                   <input type="text" placeholder="+234..." value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="k-input font-mono" />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono font-black uppercase text-zinc-400 flex items-center gap-1"><MapPin size={11} /> Shipping Destination Address</label>
-                <textarea rows={3} value={shippingAddress} onChange={(e) => setShippingAddress(e.target.value)} className="k-input font-light resize-none" placeholder="Provide complete shipping addresses, landmarks, and structural delivery details..." />
+                <label className="text-[10px] font-mono font-black uppercase text-zinc-400 flex items-center gap-1"><MapPin size={11} /> Shipping address</label>
+                <textarea rows={3} value={shippingAddress} onChange={(e) => setShippingAddress(e.target.value)} className="k-input font-light resize-none" placeholder="Street address, city, and a nearby landmark" />
               </div>
 
               {saveSuccess && (
-                <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-sm text-xs font-mono font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5 animate-fade-in"><Check size={14} className="text-emerald-600" /> Profile parameters updated successfully.</div>
+                <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-sm text-xs font-bold text-emerald-800 flex items-center gap-1.5 animate-fade-in"><Check size={14} className="text-emerald-600" /> Profile updated.</div>
               )}
 
               <button type="submit" disabled={updating} style={{ backgroundColor: updating ? "#e4e4e7" : "#1a1a1a" }} className="w-full md:w-auto px-6 py-3.5 text-white font-bold text-xs uppercase tracking-widest hover:bg-[#C9A84C] flex items-center justify-center gap-2 rounded-sm transition-all border-none cursor-pointer shadow active:scale-[0.99]">

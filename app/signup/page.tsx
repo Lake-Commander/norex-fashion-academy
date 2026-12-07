@@ -32,7 +32,7 @@ export default function SignUpPage() {
     e.preventDefault();
     if (!name || !email || !password) {
       if (soundEnabled) sounds.playPop();
-      setErrorMessage("Please fill in all registry fields.");
+      setErrorMessage("Complete all fields to create your account.");
       return;
     }
 
@@ -54,11 +54,11 @@ export default function SignUpPage() {
         if (soundEnabled) sounds.playSuccess();
         setTimeout(() => router.push("/login"), 1800);
       } else {
-        setErrorMessage(data.error || "Profile ledger configuration failure.");
+        setErrorMessage(res.status === 409 ? "An account with this email already exists." : "We couldn't create your account. Please try again.");
         setLoading(false); // ✅ Fixed here
       }
-    } catch (err) {
-      setErrorMessage("Network cluster exception drop.");
+    } catch {
+      setErrorMessage("We couldn't connect. Please try again.");
       setLoading(false); // ✅ Fixed here
     }
   };
@@ -85,9 +85,9 @@ export default function SignUpPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
           
           <div className="absolute bottom-12 left-12 right-12 text-left text-white space-y-3 z-10">
-            <span className="text-[10px] font-mono tracking-[0.35em] text-[#C9A84C] uppercase font-black" style={{ color: imageError ? "#1a1a1a" : "#C9A84C" }}>NOREX BESPOKE REGISTRY</span>
-            <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-4xl font-bold uppercase tracking-tight max-w-lg leading-tight">Crafted Beyond Trends, Tailored For You</h2>
-            <p className="text-xs text-gray-300 font-mono tracking-wider max-w-md font-light">Create a personalized style card. Retain measurements for quick checkout, early access to new seasonal collections, and studio academy tracking lines.</p>
+            <span className="text-[10px] font-mono tracking-[0.35em] text-[#C9A84C] uppercase font-black" style={{ color: imageError ? "#1a1a1a" : "#C9A84C" }}>NOREX ACCOUNT</span>
+            <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-4xl font-bold uppercase tracking-tight max-w-lg leading-tight">Your style, all in one place</h2>
+            <p className="text-xs text-gray-300 font-mono tracking-wider max-w-md font-light">Save your details for checkout, follow your orders, and keep track of your course applications.</p>
           </div>
         </div>
 
@@ -98,15 +98,15 @@ export default function SignUpPage() {
             {success ? (
               <div className="text-center py-12 space-y-4 animate-fade-in">
                 <div className="inline-flex p-4 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100 justify-center items-center"><CheckCircle2 className="h-10 w-10 animate-bounce" /></div>
-                <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-2xl font-black uppercase text-zinc-900">Registry Created</h2>
-                <p className="text-xs text-zinc-400 font-mono leading-relaxed">Bespoke profile configured successfully. Redirecting to access portal...</p>
+                <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-2xl font-black uppercase text-zinc-900">Account created</h2>
+                <p className="text-xs text-zinc-400 font-mono leading-relaxed">Your account is ready. Taking you to sign in...</p>
               </div>
             ) : (
               <>
                 <div className="space-y-2.5">
-                  <div style={{ borderColor: "rgba(201,168,76,0.3)", backgroundColor: "rgba(201,168,76,0.05)", color: "#C9A84C" }} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] uppercase tracking-widest font-black font-mono"><Sparkles className="h-3 w-3 animate-pulse" /> <span>BESPOKE REGISTER</span></div>
-                  <h1 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-3xl font-black uppercase tracking-tight leading-none text-zinc-900">Create Profile</h1>
-                  <p className="text-xs text-zinc-400 font-light">Register credentials for the House.</p>
+                  <div style={{ borderColor: "rgba(201,168,76,0.3)", backgroundColor: "rgba(201,168,76,0.05)", color: "#C9A84C" }} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] uppercase tracking-widest font-black font-mono"><Sparkles className="h-3 w-3 animate-pulse" /> <span>CREATE ACCOUNT</span></div>
+                  <h1 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-3xl font-black uppercase tracking-tight leading-none text-zinc-900">Create an account</h1>
+                  <p className="text-xs text-zinc-400 font-light">Add your details to get started.</p>
                 </div>
 
                 {errorMessage && (
@@ -133,7 +133,7 @@ export default function SignUpPage() {
                   </div>
 
                   <div className="space-y-2 pt-1">
-                    <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-zinc-400 block">Style Profile Preference</span>
+                    <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-zinc-400 block">Style preference</span>
                     <div className="grid grid-cols-3 gap-2">
                       {[
                         { id: "minimalist", name: "Minimal" },
@@ -146,7 +146,7 @@ export default function SignUpPage() {
                   </div>
 
                   <button type="submit" disabled={loading} style={{ borderRadius: "2px" }} className="w-full py-3.5 bg-zinc-900 text-white hover:bg-[#C9A84C] font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 mt-4 cursor-pointer disabled:opacity-50 border-none active:scale-[0.99] shadow-sm">
-                    {loading ? <span>CREATING BESPOKE ENVELOPE...</span> : <><span className="font-mono tracking-widest">Submit Registration</span> <ArrowRight className="h-4 w-4" /></>}
+                    {loading ? <span>Creating account...</span> : <><span className="font-mono tracking-widest">Create account</span> <ArrowRight className="h-4 w-4" /></>}
                   </button>
                 </form>
 

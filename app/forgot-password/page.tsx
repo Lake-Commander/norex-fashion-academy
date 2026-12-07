@@ -30,10 +30,10 @@ export default function ForgotPasswordPage() {
         setSuccess(true);
         if (soundEnabled) sounds.playSuccess();
       } else {
-        setError(json.error || "Failed sending recovery code.");
+        setError("We couldn't send a reset email. Please try again.");
       }
     } catch {
-      setError("SMTP Network failure occurred.");
+      setError("We couldn't connect. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -46,22 +46,22 @@ export default function ForgotPasswordPage() {
         {success ? (
           <div className="text-center space-y-3 py-6 animate-fade-in">
             <CheckCircle className="h-10 w-10 text-[#C9A84C] mx-auto animate-pulse" />
-            <h3 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-xl font-bold uppercase">Transmission Complete</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">Check your mailbox folder references. If registered, an initialization reset key link has arrived.</p>
+            <h3 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-xl font-bold uppercase">Check your email</h3>
+            <p className="text-xs text-zinc-400 leading-relaxed">If an account exists for this address, we&apos;ll send a link to reset your password.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1">
-              <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-2xl font-black uppercase text-zinc-900">Recover Access</h2>
-              <p className="text-xs text-zinc-400 font-light">Input your verified registry account email below to authorize a structural password recovery handshake token link.</p>
+              <h2 style={{ fontFamily: "var(--font-playfair), serif" }} className="text-2xl font-black uppercase text-zinc-900">Forgot your password?</h2>
+              <p className="text-xs text-zinc-400 font-light">Enter your email address and we&apos;ll send you a reset link.</p>
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] font-mono uppercase tracking-widest font-bold text-zinc-400 flex items-center gap-1.5"><Mail size={13} /> Account Email</label>
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full border p-3 text-xs font-mono focus:border-[#C9A84C] outline-none bg-zinc-50" placeholder="student@norexfashion.com" style={{ borderRadius: "2px" }} />
+              <label className="text-[10px] font-mono uppercase tracking-widest font-bold text-zinc-400 flex items-center gap-1.5"><Mail size={13} /> Email address</label>
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full border p-3 text-xs font-mono focus:border-[#C9A84C] outline-none bg-zinc-50" placeholder="you@example.com" style={{ borderRadius: "2px" }} />
             </div>
             {error && <p className="text-xs text-red-600 font-mono font-bold uppercase">{error}</p>}
             <button type="submit" disabled={loading} style={{ borderRadius: "2px" }} className="w-full py-3.5 bg-zinc-900 hover:bg-[#C9A84C] text-white font-mono text-xs uppercase font-bold tracking-widest cursor-pointer border-none flex items-center justify-center gap-2">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><span className="tracking-widest">Transmit Recovery Keys</span> <ArrowRight size={14} /></>}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><span className="tracking-widest">Send reset link</span> <ArrowRight size={14} /></>}
             </button>
           </form>
         )}
